@@ -24,4 +24,4 @@ jobs:
           gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
           gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
             --target main --title "BView $VER" --latest \
-            --notes "New Locked album: lock any photo or video (right-click, the selection bar or the viewer). Locked files move to a hidden .locked folder in your library and are hidden everywhere in BView. Turn on Library → Show locked items and enter your PIN to see the Locked album tab. Locks again when BView closes, is minimised or after 5 minutes idle."
+            --notes "New Locked album: lock any photo or video (right-click, the selection bar or the viewer). Locked files move to a hidden .locked folder in your library and are hidden everywhere in BView. Turn off Library → Advanced tools → Lock app and enter your PIN to see the Locked album tab. Locks again when BView closes, is minimised or after 5 minutes idle."
