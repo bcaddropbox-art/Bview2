@@ -1,0 +1,27 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
+            --target main --title "BView $VER" --latest \
+            --notes "Much better face grouping (InsightFace): finds small and side-on faces, keeps different people apart, joins one person across ages and glasses. All photos are re-checked once in the background; names you gave are carried over."
