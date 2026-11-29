@@ -24,4 +24,4 @@ jobs:
           gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
           gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
             --target main --title "BView $VER" --latest \
-            --notes "No blinking while photos are scanned, faster Library page, new one-window setup."
+            --notes "Motion photos no longer show up as extra videos (tap Motion to play them). No blinking while photos are scanned. New one-window setup that installs BView itself (friendlier to antivirus)."
