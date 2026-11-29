@@ -24,4 +24,4 @@ jobs:
           gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
           gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
             --target main --title "BView $VER" --latest \
-            --notes "Import → Download from a link: paste public Google Drive (files and folders), Google Photos shared album, Dropbox, OneDrive, WeTransfer or direct links. Photos and videos download to the folder you choose, resume after interruptions, zips are unpacked and Google Takeout zips go through the Takeout import. Duplicates already in the folder are skipped."
+            --notes "Import → Download from a link: paste public Google Drive (files and folders), Google Photos shared album, Dropbox, OneDrive, WeTransfer or direct links. Each photo and video appears in BView as soon as it lands, downloads resume after interruptions, other file types are ignored, zips are unpacked and Google Takeout zips go through the Takeout import. Duplicates already in the folder are skipped."
