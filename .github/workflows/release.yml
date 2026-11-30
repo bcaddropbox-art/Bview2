@@ -1,0 +1,27 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
+            --target main --title "BView $VER" --latest \
+            --notes "Clear faces only (new default, Library): only big, front-facing, in-focus faces are grouped, so finding people is faster and stray background faces are gone (switch it off to find all faces). The People tab no longer freezes: Same person? suggestions are worked out in small steps, face pictures load as you scroll and the page does not refresh while you use it."
