@@ -1,0 +1,28 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          extra=""; [ -f "BView-App-$VER.zip" ] && extra="BView-App-$VER.zip update.json"; for a in BView-Mobile*.apk; do [ -f "$a" ] && extra="$extra $a"; done
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" $extra \
+            --target main --title "BView $VER" --latest \
+            --notes "BView Mobile 1.1 (phone): Extra sharp previews (about 1 GB, choose Standard/Sharp/Extra sharp in phone Settings), checks for app updates itself, new premium look with the BView logo, turns with the phone. BView 2.0.25 (PC): makes the sharp phone previews from your originals in the background, and Library > Phone now has a QR code to download the phone app. Quick update (about 1 MB) from 2.0.24."
