@@ -1,0 +1,27 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
+            --target main --title "BView $VER" --latest \
+            --notes "Cast to TV: send photos, videos and slideshows to an Android TV / Google TV (Chromecast built-in) over your Wi-Fi; the TV remote can play, pause and skip. Videos open full screen (Esc leaves, F11 toggles; switch in Library). After all photos, videos are checked for faces too. Person pages have All / Photos / Videos filters."
