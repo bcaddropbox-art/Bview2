@@ -1,0 +1,27 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" \
+            --target main --title "BView $VER" --latest \
+            --notes "Better dates: BView now reads the recording date inside videos, the date phones and editing apps keep in photo info, Google .json files and file names, and only then falls back to the older of the file created / modified dates. Files already in your library that were dated by their file date are checked again once in the background. Details shows where each date came from. The timeline has a visible date bar on the right (drag it, click a year), Page Up / Page Down / Home / End, and a Jump to date button."
