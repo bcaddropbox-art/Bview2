@@ -1,0 +1,28 @@
+name: Publish BView release
+on:
+  push:
+    branches: ['claude/release-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join installer and check it
+        run: |
+          cd release
+          ver=$(ls *.sha256 | sed -E 's/BView-Setup-(.*)\.exe\.sha256/\1/')
+          cat BView-Setup-$ver.exe.part* > BView-Setup-$ver.exe
+          sha256sum -c BView-Setup-$ver.exe.sha256
+          echo "VER=$ver" >> $GITHUB_ENV
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          gh release view "v$VER" >/dev/null 2>&1 && gh release delete "v$VER" -y --cleanup-tag || true
+          extra=""; [ -f "BView-App-$VER.zip" ] && extra="BView-App-$VER.zip update.json"; for a in BView-Mobile*.apk BView-TV*.apk; do [ -f "$a" ] && extra="$extra $a"; done
+          gh release create "v$VER" "BView-Setup-$VER.exe" "BView-Setup-$VER.exe.sha256" $extra \
+            --target main --title "BView $VER" --latest \
+            --notes "New: BView TV 1.0 for Android TV - your library on the TV with the remote (Home rows, Photos, People, Albums, Videos, Favourites, Documents). Left/Right moves to the previous/next photo or video, OK plays/pauses or starts a slideshow, Up shows info, Down shows a strip to jump. Pairing by QR: scan the code on the TV with your phone camera and tap Allow. Profiles per PC (Who is watching?). Casting from BView on the PC can go to the TV app, where the remote skips. Install: Library > Phone & TV on the PC shows the short link to type in the TV Downloader app. Fix: slideshows now let videos play to the end. Quick update (about 1 MB) from 2.0.28. Includes BView Mobile 1.2.0 (unchanged)."
